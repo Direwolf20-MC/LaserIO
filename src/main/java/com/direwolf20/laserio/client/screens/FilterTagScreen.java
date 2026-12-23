@@ -253,12 +253,14 @@ public class FilterTagScreen extends AbstractContainerScreen<FilterTagContainer>
                         });
                         container.handler.setStackInSlot(0, ItemStack.EMPTY);
                     } else {
-                        if (selectedSlot != -1) {
+                        if (selectedSlot >= 0 && selectedSlot < displayTags.size()) {
                             String tag = displayTags.get(selectedSlot);
                             if (!tags.contains(tag)) {
                                 tags.add(tag);
                                 selectedSlot = -1;
                             }
+                        } else {
+                            selectedSlot = -1;
                         }
                     }
                 }
@@ -268,28 +270,35 @@ public class FilterTagScreen extends AbstractContainerScreen<FilterTagContainer>
 
         ResourceLocation remove = ResourceLocation.fromNamespaceAndPath(LaserIO.MODID, "textures/gui/buttons/remove.png");
         Button removeButton = new IconButton(getGuiLeft() + 135, getGuiTop() + 5, 16, 16, remove, (button) -> {
-            if (selectedSlot != -1) {
+            if (selectedSlot >= 0 && selectedSlot < displayTags.size()) {
                 tags.remove(displayTags.get(selectedSlot));
-                selectedSlot = -1;
             }
+            selectedSlot = -1;
         });
         leftWidgets.add(removeButton);
 
         ResourceLocation clear = ResourceLocation.fromNamespaceAndPath(LaserIO.MODID, "textures/gui/buttons/clear.png");
         Button clearButton = new IconButton(getGuiLeft() + 115, getGuiTop() + 5, 16, 16, clear, (button) -> {
             tags.clear();
+            selectedSlot = -1;
         });
         leftWidgets.add(clearButton);
 
         ResourceLocation pageup = ResourceLocation.fromNamespaceAndPath(LaserIO.MODID, "textures/gui/buttons/pageup.png");
         Button pageUp = new IconButton(getGuiLeft() + 100, getGuiTop() + 157, 12, 12, pageup, (button) -> {
-            if (page < maxPages) page++;
+            if (page < maxPages) {
+                page++;
+                selectedSlot = -1;
+            }
         });
         leftWidgets.add(pageUp);
 
         ResourceLocation pagedown = ResourceLocation.fromNamespaceAndPath(LaserIO.MODID, "textures/gui/buttons/pagedown.png");
         Button pageDown = new IconButton(getGuiLeft() + 58, getGuiTop() + 157, 12, 12, pagedown, (button) -> {
-            if (page > 0) page--;
+            if (page > 0) {
+                page--;
+                selectedSlot = -1;
+            }
         });
         leftWidgets.add(pageDown);
 
@@ -371,7 +380,7 @@ public class FilterTagScreen extends AbstractContainerScreen<FilterTagContainer>
         if (overSlot >= 0) {
             selectedSlot = overSlot;
             if (hasShiftDown()) {
-                if (selectedSlot != -1) {
+                if (selectedSlot >= 0 && selectedSlot < displayTags.size()) {
                     if (selectedSlot >= stackInSlotTags.size()) {
                         tags.remove(displayTags.get(selectedSlot));
                         selectedSlot = -1;
@@ -385,6 +394,8 @@ public class FilterTagScreen extends AbstractContainerScreen<FilterTagContainer>
                             return true;
                         }
                     }
+                } else {
+                    selectedSlot = -1;
                 }
             }
             //tagField.setText(displayTags.get(selectedSlot));
